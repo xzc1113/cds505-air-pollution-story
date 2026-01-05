@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Exploring Global Air Pollution Patterns | Interactive Story</title>
+  <meta name="description" content="CDS505 Group Project — Exploring Global Air Pollution Patterns Through Interactive Data Visualization" />
+  <style>
+    :root{
+      --bg:#0b1020;
+      --muted:#aab3d0;
+      --text:#eef1ff;
+      --line:rgba(255,255,255,.10);
+      --accent:#7c5cff;
+      --accent2:#22c55e;
+      --shadow: 0 12px 30px rgba(0,0,0,.25);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+                   Arial, "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(1200px 900px at 20% 0%, rgba(124,92,255,.20), transparent 55%),
+                  radial-gradient(1000px 800px at 100% 10%, rgba(34,197,94,.16), transparent 45%),
+                  var(--bg);
+      color:var(--text);
+      line-height:1.6;
+    }
+    a{color:inherit}
+    .wrap{max-width:1100px;margin:0 auto;padding:24px}
+    header{
+      position:sticky;top:0;z-index:20;
+      backdrop-filter: blur(10px);
+      background: rgba(11,16,32,.65);
+      border-bottom:1px solid var(--line);
+    }
+    .nav{
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      padding:14px 24px;
+      max-width:1100px;margin:0 auto;
+    }
+    .brand{
+      display:flex;align-items:center;gap:10px;text-decoration:none;
+      font-weight:700;letter-spacing:.2px;
+    }
+    .dot{width:10px;height:10px;border-radius:999px;background:linear-gradient(135deg,var(--accent),#36d1dc);box-shadow:0 0 0 4px rgba(124,92,255,.15)}
+    .links{display:flex;flex-wrap:wrap;gap:10px}
+    .links a{
+      text-decoration:none;
+      color:var(--muted);
+      padding:8px 10px;border-radius:999px;
+      border:1px solid transparent;
+      font-size:14px;
+    }
+    .links a:hover{color:var(--text);border-color:var(--line);background:rgba(255,255,255,.04)}
+    .hero{
+      padding:34px 0 10px;
+      display:grid;grid-template-columns:1.2fr .8fr;gap:18px;
+      align-items:start;
+    }
+    @media (max-width: 920px){
+      .hero{grid-template-columns:1fr}
+    }
+    h1{
+      margin:0 0 10px;
+      font-size:40px;line-height:1.15;
+    }
+    .subtitle{color:var(--muted);max-width:64ch;margin:0}
+    .pillrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+    .pill{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 12px;border-radius:999px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+      color:var(--muted);
+      font-size:13px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+    .card h3{margin:0 0 8px;font-size:16px}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media (max-width: 920px){.grid2{grid-template-columns:1fr}}
+    .kicker{
+      display:inline-flex;align-items:center;gap:10px;
+      color:var(--muted);font-weight:600;font-size:13px;
+      text-transform:uppercase;letter-spacing:.12em;
+    }
+    .kline{height:1px;flex:1;background:linear-gradient(90deg, rgba(124,92,255,.8), transparent)}
+    section{margin-top:18px}
+    .lead{color:var(--muted);margin:0}
+    .list{margin:10px 0 0;padding-left:18px;color:var(--muted)}
+    .list li{margin:6px 0}
+    .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      padding:10px 14px;border-radius:12px;
+      text-decoration:none;font-weight:650;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+    }
+    .btn:hover{background:rgba(255,255,255,.10)}
+    .btn.primary{
+      border-color: rgba(124,92,255,.55);
+      background: linear-gradient(135deg, rgba(124,92,255,.35), rgba(124,92,255,.18));
+    }
+    .muted{color:var(--muted)}
+    .vizbox{padding:0;overflow:hidden}
+    .vizhead{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+    .vizhead small{color:var(--muted)}
+    .vizbody{padding:16px 18px}
+    .foot{
+      margin-top:22px;
+      padding:18px 0 40px;
+      border-top:1px solid var(--line);
+      color:var(--muted);
+      font-size:13px;
+    }
+    code{background:rgba(255,255,255,.06);border:1px solid var(--line);padding:2px 6px;border-radius:8px}
+    .callout{
+      border-left:3px solid rgba(124,92,255,.8);
+      padding:10px 12px;
+      background:rgba(255,255,255,.04);
+      border-radius:12px;
+      color:var(--muted);
+    }
+    .small{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="#top" aria-label="Home">
+        <span class="dot"></span>
+        <span>Global Air Pollution | Interactive Story</span>
+      </a>
+      <nav class="links" aria-label="Site">
+        <a href="#why">Why</a>
+        <a href="#data">Data</a>
+        <a href="#how">How to use</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#story">Story</a>
+        <a href="#refs">References</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <div class="hero">
+      <div>
+        <div class="kicker"><span>CDS505 Group Project</span><span class="kline"></span></div>
+        <h1>Interactive visuals to decode global air pollution patterns—fast</h1>
+        <p class="subtitle">
+          This site turns a complex topic into a clean story flow: Discover (overview), Compare (differences), Identify (high-risk countries),
+          then Relationship &amp; Outliers (structure + anomalies). Minimal reading, maximum signal.
+        </p>
+
+        <div class="pillrow" aria-label="Project meta">
+          <span class="pill">Theme: Global air pollution (AQI)</span>
+          <span class="pill">Focus: PM2.5 &amp; NO<sub>2</sub> (with Ozone/CO context)</span>
+          <span class="pill">Granularity: country-level (average AQI)</span>
+          <span class="pill">Platform: Tableau Public + Web story</span>
+        </div>
+
+        <div class="cta">
+          <a class="btn primary" href="#dashboard">Start exploring</a>
+          <a class="btn" href="#how">How it works</a>
+        </div>
+      </div>
+
+      <aside class="card">
+        <h3>Quick facts</h3>
+        <p class="lead">
+          <span class="muted">Project title:</span> Exploring Global Air Pollution Patterns Through Interactive Data Visualization
+        </p>
+        <ul class="list">
+          <li><span class="muted">Course:</span> CDS505 Data Visualisation &amp; Visual Analytics</li>
+          <li><span class="muted">Academic session:</span> Semester 1, 2025/2026</li>
+          <li><span class="muted">Group:</span> 11 (USM, School of Computer Sciences)</li>
+          <li><span class="muted">Target audience:</span> policymakers, researchers/students, public</li>
+        </ul>
+        <div class="callout" style="margin-top:12px">
+          Opinion (straight): country averages are great for global comparison, but they hide within-country inequality.
+          A future upgrade with time + city-level granularity would make this story much sharper.
+        </div>
+      </aside>
+    </div>
+
+    <section id="why" class="card">
+      <h2 style="margin:0 0 8px">Why</h2>
+      <p class="lead">
+        Air pollution is a global public health and sustainability issue. The hard part is not “having data” — it’s extracting patterns from
+        high-dimensional, geographically uneven information. Interactive visualization lowers that cognitive load: you start with the big picture,
+        then zoom, filter, and compare only what you need.
+      </p>
+    </section>
+
+    <section id="data" class="card">
+      <h2 style="margin:0 0 8px">Data &amp; preprocessing</h2>
+      <div class="grid2">
+        <div>
+          <h3>Source &amp; structure</h3>
+          <ul class="list">
+            <li>Source: Kaggle global air pollution dataset (23,000+ records, 10+ fields).</li>
+            <li>Measures: PM2.5, NO<sub>2</sub>, Ozone, CO, etc. (reported as AQI-style values).</li>
+            <li>Data types: tabular attributes + country geometry (for world maps).</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What we did (in plain English)</h3>
+          <ul class="list">
+            <li><b>Focus</b>: prioritize PM2.5 and NO<sub>2</sub> (strong health relevance, widely used indicators).</li>
+            <li><b>Country aggregation</b>: compute average AQI by country to support reliable global comparisons.</li>
+            <li><b>Cleaning</b>: remove missing / invalid geographic info and inconsistent records for stable mapping.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="card">
+      <h2 style="margin:0 0 8px">How to use (the shortest path to insight)</h2>
+      <ol class="list">
+        <li><b>Pick a pollutant</b> using the filters (PM2.5, NO<sub>2</sub>, etc.).</li>
+        <li><b>Scan the world map</b> to locate hotspots (Discover).</li>
+        <li><b>Use ranked bars / Top-N</b> to quantify gaps and identify “worst-off” countries (Compare / Identify).</li>
+        <li><b>Check scatter plots</b> for pollutant relationships (trend, clustering, nonlinearity).</li>
+        <li><b>Use box plots</b> to understand distribution and outliers (don’t trust means only).</li>
+        <li><b>Hover/click</b> for details-on-demand via tooltips and highlighting.</li>
+      </ol>
+
+      <div class="callout" style="margin-top:12px">
+        Best workflow: Map → Bars (Top-N) → Scatter/Box. You’ll get the big picture, then the ranking, then the structure.
+      </div>
+    </section>
+
+    <section id="dashboard" class="card vizbox" aria-label="Interactive dashboard">
+      <div class="vizhead">
+        <div>
+          <h2 style="margin:0">Interactive Tableau Story (Tableau Public)</h2>
+          <small>Tip: if the embedded view does not load, use “Open on Tableau Public”.</small>
+        </div>
+        <div class="cta" style="margin:0">
+          <a class="btn" id="openPublicBtn" href="https://public.tableau.com/views/CDS505_Group11_project/Story" target="_blank" rel="noopener">Open on Tableau Public</a>
+          <a class="btn" id="downloadTwbxBtn" href="#" download>Download workbook (.twbx)</a>
+        </div>
+      </div>
+
+      <div class="vizbody">
+        <noscript>
+          <p class="small">
+            JavaScript is required to display the interactive Tableau view.
+            Use this link instead: <a href="https://public.tableau.com/views/CDS505_Group11_project/Story" target="_blank" rel="noopener">Open on Tableau Public</a>
+          </p>
+        </noscript>
+
+
+        <div class="tableauPlaceholder" id="vizStoryEmbed" style="position: relative; width: 100%;">
+          <noscript>
+            <a href="https://public.tableau.com/views/CDS505_Group11_project/Story" target="_blank" rel="noopener">
+              <img alt="Tableau Story preview" src="https://public.tableau.com/static/images/CD/CDS505_Group11_project/Story/1.png" style="border:none; width:100%; height:auto;" />
+            </a>
+          </noscript>
+          <object class="tableauViz" style="display:none;">
+            <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F" />
+            <param name="embed_code_version" value="3" />
+            <param name="site_root" value="" />
+            <param name="name" value="CDS505_Group11_project/Story" />
+            <param name="tabs" value="yes" />
+            <param name="toolbar" value="yes" />
+            <param name="static_image" value="https://public.tableau.com/static/images/CD/CDS505_Group11_project/Story/1.png" />
+            <param name="animate_transition" value="yes" />
+            <param name="display_static_image" value="yes" />
+            <param name="display_spinner" value="yes" />
+            <param name="display_overlay" value="yes" />
+            <param name="display_count" value="yes" />
+            <param name="language" value="en-US" />
+            <param name="filter" value="publish=yes" />
+          </object>
+        </div>
+
+        <script type="text/javascript">
+          (function () {
+            var divElement = document.getElementById("vizStoryEmbed");
+            var vizElement = divElement.getElementsByTagName("object")[0];
+
+            // Responsive sizing
+            vizElement.style.width = "100%";
+            var h = Math.min(980, Math.max(640, window.innerHeight * 0.80));
+            vizElement.style.height = h + "px";
+
+            var scriptElement = document.createElement("script");
+            scriptElement.src = "https://public.tableau.com/javascripts/api/viz_v1.js";
+            vizElement.parentNode.insertBefore(scriptElement, vizElement);
+
+            window.addEventListener("resize", function () {
+              var hh = Math.min(980, Math.max(640, window.innerHeight * 0.80));
+              vizElement.style.height = hh + "px";
+            });
+          })();
+        </script>
+
+        <p class="small" style="margin-top:10px">
+          Note: the interactive embed uses the Tableau Public published view. The <code>.twbx</code> file is provided for download as a packaged workbook for Tableau Desktop/Reader.
+        </p>
+
+
+        <p class="small" style="margin-top:10px">
+          If you need to swap the Tableau Public view link: edit <code>DEFAULT_VIZ_URL</code> in this HTML file,
+          or open this page with <code>?viz=YOUR_TABLEAU_VIEW_URL</code> (this updates the button link; the embedded story uses the published workbook/view name).
+        </p>
+      </div>
+    </section>
+
+    <section id="story" class="card">
+      <h2 style="margin:0 0 8px">Story structure (5 actionable chapters)</h2>
+      <div class="grid2">
+        <div class="card" style="box-shadow:none">
+          <h3>1) Discover | global distribution</h3>
+          <ul class="list">
+            <li>Goal: spot hotspots and low-exposure regions quickly.</li>
+            <li>How: choropleth world map, switch pollutant filters.</li>
+            <li>Output: spatial pattern intuition (clusters + imbalance).</li>
+          </ul>
+        </div>
+        <div class="card" style="box-shadow:none">
+          <h3>2) Compare | cross-country gaps</h3>
+          <ul class="list">
+            <li>Goal: quantify differences across countries.</li>
+            <li>How: sorted bar charts (shared baseline, accurate reading).</li>
+            <li>Output: clear magnitude of gaps.</li>
+          </ul>
+        </div>
+        <div class="card" style="box-shadow:none">
+          <h3>3) Identify | high-risk countries</h3>
+          <ul class="list">
+            <li>Goal: identify the worst-off countries/regions.</li>
+            <li>How: Top-N bars + (if enabled) click-to-highlight across views.</li>
+            <li>Output: a practical priority list for action.</li>
+          </ul>
+        </div>
+        <div class="card" style="box-shadow:none">
+          <h3>4) Relationship | pollutant associations</h3>
+          <ul class="list">
+            <li>Goal: test whether PM2.5 co-moves with NO<sub>2</sub>/CO/Ozone.</li>
+            <li>How: scatter plots (trend, clusters, nonlinearity, outliers).</li>
+            <li>Output: structural evidence beyond rankings.</li>
+          </ul>
+        </div>
+        <div class="card" style="box-shadow:none">
+          <h3>5) Outliers | distribution matters</h3>
+          <ul class="list">
+            <li>Goal: understand spread and extreme values.</li>
+            <li>How: box plots (median, IQR, outliers).</li>
+            <li>Output: which countries are truly extreme, not just slightly high.</li>
+          </ul>
+        </div>
+        <div class="card" style="box-shadow:none">
+          <h3>One-line takeaway</h3>
+          <p class="lead">
+            Air pollution is not “linear and uniform.” Multi-view + interaction is how we surface imbalance, structure, and anomalies without drowning users in numbers.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin:0 0 8px">Limitations &amp; next steps</h2>
+      <ul class="list">
+        <li><b>Country averages hide inequality</b>: next version should add city/region level, plus sample size and missingness cues.</li>
+        <li><b>No time dimension</b>: adding year/month turns “snapshot” into “trend + policy impact.”</li>
+        <li><b>Cross-pollutant comparisons can mislead</b>: consider standardized scales (z-scores / percentiles) for fair comparisons.</li>
+      </ul>
+    </section>
+
+    <section id="refs" class="card">
+      <h2 style="margin:0 0 8px">References</h2>
+      <p class="lead">Core references used for design rationale and task framing (APA style).</p>
+      <ul class="list">
+        <li>Brehmer, M., &amp; Munzner, T. (2013). A multi-level typology of abstract visualization tasks. <i>IEEE TVCG</i>.</li>
+        <li>Brewer, C. A. (2005). <i>Designing better maps: A guide for GIS users</i>. ESRI Press.</li>
+        <li>Few, S. (2013). <i>Information dashboard design</i>. O’Reilly Media.</li>
+        <li>Health Effects Institute. (2020). <i>State of global air 2020</i>.</li>
+        <li>Keim, D. A., Kohlhammer, J., Ellis, G., &amp; Mansmann, F. (2010). <i>Mastering the information age</i>. Eurographics.</li>
+        <li>Lam, H., et al. (2012). Empirical studies in information visualization: Seven scenarios. <i>IEEE TVCG</i>.</li>
+        <li>MacEachren, A. M. (1995). <i>How maps work</i>. Guilford Press.</li>
+        <li>Munzner, T. (2014). <i>Visualization analysis and design</i>. CRC Press.</li>
+        <li>Sedlmair, M., Meyer, M., &amp; Munzner, T. (2012). Design study methodology: Reflections from the trenches and the stacks. <i>IEEE TVCG</i>.</li>
+        <li>Shneiderman, B. (1996). The eyes have it: A task by data type taxonomy for information visualizations. <i>IEEE Symposium on Visual Languages</i>.</li>
+        <li>Slocum, T. A., et al. (2009). <i>Thematic cartography and geographic visualization</i>. Pearson.</li>
+        <li>Stolte, C., Tang, D., &amp; Hanrahan, P. (2002). Polaris. <i>IEEE TVCG</i>.</li>
+      </ul>
+      <p class="muted" style="margin:12px 0 0">
+        Note: this web page packages your written narrative into a web-friendly interactive story format.
+      </p>
+    </section>
+
+    <footer class="foot">
+      <div class="wrap" style="padding:0">
+        <div>© CDS505 Group 11 — Interactive Story Website.</div>
+        <div class="muted" style="margin-top:6px">
+          Deploy tip: put this file as <code>index.html</code> on GitHub Pages / Netlify.
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // ==========
+    // Tableau link configuration
+    // ==========
+    const DEFAULT_VIZ_URL = "https://public.tableau.com/views/CDS505_Group11_project/Story";
+    const TWBX_PATH = "tableau/CDS505_Group_11_project.twbx"; // place the file at this path in your GitHub repo
+
+    // Optional override: ?viz=https://public.tableau.com/views/.../...
+    const params = new URLSearchParams(window.location.search);
+    const override = params.get("viz");
+    const VIZ_URL = (override && override.startsWith("https://")) ? override : DEFAULT_VIZ_URL;
+
+    // Sync buttons + embed
+    const openBtn = document.getElementById("openPublicBtn");
+    const openBtnNoJs = document.getElementById("openPublicBtnNoJs");
+    const downloadBtn = document.getElementById("downloadTwbxBtn");
+    if (openBtn) openBtn.href = VIZ_URL;
+    if (openBtnNoJs) openBtnNoJs.href = VIZ_URL;
+    if (downloadBtn) downloadBtn.href = TWBX_PATH;
+  </script>
+</body>
+</html>
